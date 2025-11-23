@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TÀI LIỆU HỌC TẬP</title>
+<style>
+:root{
+	--bg-dark:#0a0a1a; --bg-light:#f5f5f5; --text-dark:#e8ecff; --text-light:#1b1b1b;
+	--neon1:#ff33dd; --neon2:#00aaff; --neon3:#33ff77;
+	--card-dark:rgba(20,20,40,0.9); --card-light:rgba(255,255,255,0.9);
+	--transition-speed:0.3s;
+}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:var(--bg-dark);color:var(--text-dark);transition:var(--transition-speed);overflow-x:hidden;}
+body.light{background:var(--bg-light);color:var(--text-light);}
+h1{text-align:center;font-size:36px;margin-bottom:20px;background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));-webkit-background-clip:text;color:transparent;text-shadow:0 0 10px rgba(255,255,255,0.2);}
+.toolbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:1000;}
+.toolbar button{padding:8px 12px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;transition:0.2s;}
+.toolbar button:hover{transform:scale(1.05);}
+.mode-btn{background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));color:white;}
+#settingsBtn{background:#ff5555;color:white;display:none;}
+#logoutBtn{background:#ff9900;color:white;display:none;}
+#resetBtn{background:#ff3333;color:white;display:none;}
+.tabs{display:flex;justify-content:center;gap:15px;margin-bottom:20px;}
+.tab{padding:10px 20px;border-radius:12px;cursor:pointer;background:rgba(255,255,255,0.07);transition:var(--transition-speed);}
+.tab.active{background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));color:white;box-shadow:0 0 15px var(--neon1);}
+#searchBar{width:300px;padding:6px 10px;border-radius:6px;border:none;margin:0 auto 20px auto;display:block;background:#1c1c35;color:white;}
+body.light #searchBar{background:#e0e0e0;color:#1b1b1b;}
+.container{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:20px;max-height:70vh;overflow-y:auto;padding-bottom:20px;}
+.subject-card{flex:1 0 220px;text-align:center;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,0.1);background:var(--card-dark);box-shadow:0 0 10px rgba(0,0,0,0.5);transition:0.3s;}
+body.light .subject-card{background:var(--card-light);}
+.subject-card img{width:100%;height:120px;object-fit:cover;cursor:pointer;transition:0.3s;}
+.subject-card img:hover{transform:scale(1.05);}
+.subject-card p{margin:8px 0;font-weight:bold;background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));-webkit-background-clip:text;color:transparent;cursor:pointer;}
+.subject-card:hover{transform:scale(1.03);box-shadow:0 0 20px var(--neon1),0 0 40px var(--neon2),0 0 60px var(--neon3);}
+.link-input{margin-top:5px;}
+.link-input input{width:90%;padding:6px;border-radius:6px;border:none;background:#1c1c35;color:white;text-align:center;}
+body.light .link-input input{background:#e0e0e0;color:#1b1b1b;}
+.link-output{margin-top:5px;display:flex;flex-direction:column;gap:6px;}
+.link-output a{display:inline-block;padding:6px 10px;border-radius:6px;color:white;text-decoration:none;font-weight:bold;background:linear-gradient(90deg,#ff33dd,#00aaff,#33ff77);box-shadow:0 0 5px #ff33dd,0 0 10px #00aaff,0 0 15px #33ff77;transition:0.3s;position:relative;}
+.link-output a:hover{transform:scale(1.05);box-shadow:0 0 15px #ff33dd,0 0 30px #00aaff,0 0 45px #33ff77;}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:0.3s;z-index:999;}
+.modal.active{visibility:visible;opacity:1;}
+.modal-content{background:var(--card-dark);padding:20px;border-radius:12px;width:300px;text-align:center;position:relative;}
+body.light .modal-content{background:var(--card-light);}
+.modal-content input{width:90%;padding:6px;margin:6px 0;border-radius:6px;border:none;}
+.modal-content button{padding:6px 10px;border:none;border-radius:6px;cursor:pointer;background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));color:white;font-weight:bold;margin-top:6px;}
+.fade-in{animation:fadeIn 0.5s ease forwards;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.settings{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--card-dark);padding:15px;border-radius:10px;display:none;z-index:999;}
+body.light .settings{background:var(--card-light);}
+.settings h3{margin:10px 0 5px;}
+.settings button{margin:3px;padding:5px 10px;border:none;border-radius:6px;cursor:pointer;}
+/* ==== CSS bình luận ==== */
+.comments-section{background:var(--card-dark);border-radius:12px;padding:20px;margin:40px auto;max-width:800px;}
+body.light .comments-section{background:var(--card-light);}
+.comments-section h2{margin-bottom:15px;text-align:center;background:linear-gradient(90deg,var(--neon1),var(--neon2),var(--neon3));-webkit-background-clip:text;color:transparent;}
+.comment{background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;position:relative;}
+.comment .author{font-weight:bold;margin-bottom:5px;}
+.comment .delete-btn{position:absolute;top:5px;right:5px;background:red;color:white;border:none;padding:2px 6px;border-radius:4px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<h1>📚 TÀI LIỆU HỌC TẬP</h1>
+
+<div class="toolbar">
+	<button class="mode-btn" onclick="toggleMode()">🌗 Sáng/Tối</button>
+	<button id="settingsBtn">⚙️ Settings</button>
+	<button id="logoutBtn" onclick="logout()">Đăng xuất</button>
+	<button id="resetBtn" onclick="resetAllData()">🔴 Reset</button>
+</div>
+
+<div class="settings" id="settingsPanel">
+	<h3>Preset màu</h3>
+	<button onclick="applyPreset('#0a0a1a','#e8ecff','#ff33dd','#00aaff','#33ff77')">Preset 1</button>
+	<button onclick="applyPreset('#1b1b1b','#f5f5f5','#ff6600','#00ff66','#66ccff')">Preset 2</button>
+	<button onclick="applyPreset('#f7f3e9','#333333','#f7cac9','#92a8d1','#88b04b')">Pastel Soft</button>
+<button onclick="applyPreset('#ffe4e1','#333333','#ffb6c1','#ff69b4','#ff1493')">Pastel Pink</button>
+<button onclick="applyPreset('#1c1c1c','#e0e0e0','#d4af37','#c0c0c0','#b87333')">Metallic Gold</button>
+<button onclick="applyPreset('#2f2f2f','#f0f0f0','#c0c0c0','#999999','#666666')">Metallic Silver</button>
+<button onclick="applyPreset('#ffe4c4','#5f4b32','#ff6f61','#6b5b95','#88b04b')">Retro Warm</button>
+<button onclick="applyPreset('#fff8dc','#333333','#ff7f50','#f4a460','#d2691e')">Retro Sunset</button>
+<button onclick="applyPreset('#0f4c75','#3282b8','#1b262c','#bbe1fa','#0f4c75')">Ocean Deep</button>
+<button onclick="applyPreset('#a2d5f2','#1b1b1b','#07689f','#40a8c4','#f0f0f0')">Ocean Calm</button>
+<button onclick="applyPreset('#1b4332','#95d5b2','#6a994e','#b7e4c7','#40916c')">Forest Green</button>
+<button onclick="applyPreset('#2e8b57','#e0f8e0','#3cb371','#66cdaa','#20b2aa')">Forest Fresh</button>
+<button onclick="applyPreset('#ffcccb','#333333','#ff6b6b','#ff7f50','#ff4500')">Candy Sweet</button>
+<button onclick="applyPreset('#fff0f5','#1b1b1b','#dda0dd','#ee82ee','#da70d6')">Candy Pink Purple</button>
+<button onclick="applyPreset('#ff7f50','#333333','#ff4500','#ff6347','#ff8c00')">Sunset Fire</button>
+<button onclick="applyPreset('#ffb347','#1b1b1b','#ffcc33','#ff9933','#ff6600')">Sunset Gold</button>
+<button onclick="applyPreset('#000000','#ffffff','#ff0000','#00ff00','#0000ff')">RGB Bold</button>
+<h3>Preset màu cao cấp</h3>
+<!-- Gradient Glass -->
+<button onclick="applyPreset('#f0f4f8','#1b1b1b','#89cff0','#b3cde0','#fef6e4')">Glass Soft</button>
+
+<!-- Sunset -->
+<button onclick="applyPreset('#ffecd2','#333333','#ff7e5f','#feb47b','#ff6f61')">Sunset Glow</button>
+
+<!-- Pastel -->
+<button onclick="applyPreset('#fdf6e3','#333333','#ffd1dc','#c1e1c1','#c9c0ff')">Pastel Dream</button>
+
+<!-- Ocean -->
+<button onclick="applyPreset('#0f4c75','#bbe1fa','#3282b8','#1b262c','#2e8b57')">Ocean Deep</button>
+
+<!-- Forest -->
+<button onclick="applyPreset('#1b4332','#95d5b2','#6a994e','#b7e4c7','#40916c')">Forest Calm</button>
+
+<!-- Candy -->
+<button onclick="applyPreset('#fff0f5','#333333','#ffb3ba','#ffdfba','#ffffba')">Candy Soft</button>
+
+<!-- Metallic -->
+<button onclick="applyPreset('#2f2f2f','#f0f0f0','#d4af37','#c0c0c0','#b87333')">Metallic Gold</button>
+
+<!-- Cyberpunk -->
+<button onclick="applyPreset('#0d0d0d','#e8ecff','#ff3caa','#00fff0','#ffb400')">Cyberpunk Neon</button>
+
+<!-- Cosmic -->
+<button onclick="applyPreset('#1b0033','#e0c3fc','#8e2de2','#4a00e0','#ff6a00')">Cosmic Violet</button>
+
+<!-- Soft Glow -->
+<button onclick="applyPreset('#fef9f3','#333333','#ffb347','#ffcc33','#ffd700')">Golden Glow</button>
+
+
+	<h3>Người dùng</h3>
+	<div id="userList"></div>
+	<h3>Môn học</h3>
+	<select id="subjectSelect" onchange="showSubjectLinks()">
+		<option value="">-- Chọn môn --</option>
+	</select>
+	<div id="subjectLinks"></div>
+	<h3>Tìm kiếm nâng cao</h3>
+	<input type="text" id="searchKeyword" placeholder="Từ khóa..." oninput="advancedSearch()">
+	<select id="searchFilter" onchange="advancedSearch()">
+		<option value="all">Tất cả</option>
+		<option value="admin">Admin thêm</option>
+		<option value="user">User thêm</option>
+	</select>
+</div>
+
+<div class="tabs">
+	<div class="tab active" onclick="showTab('bg')" id="tab-bg">📘 Bài giảng</div>
+	<div class="tab" onclick="showTab('tl')" id="tab-tl">📂 Tài liệu</div>
+</div>
+
+<input type="text" placeholder="🔍 Tìm kiếm..." id="searchBar" oninput="searchLinks()">
+<div class="container" id="container"></div>
+
+<div class="modal" id="loginModal">
+	<div class="modal-content">
+		<h3>Đăng nhập / Đăng ký</h3>
+		<input type="text" id="loginUser" placeholder="Username">
+		<input type="password" id="loginPass" placeholder="Password">
+		<button onclick="loginUser()">Đăng nhập</button>
+		<button onclick="registerUser()">Đăng ký</button>
+	</div>
+</div>
+<script>
+let currentType='bg'; 
+let isAdmin=false; 
+let currentUser=null;
+
+// dữ liệu lưu trữ
+let users=JSON.parse(localStorage.getItem('users'))||[{username:'admin',password:'admin123',role:'admin'}];
+let subjects_bg = JSON.parse(localStorage.getItem('subjectsBG'))||[
+	{name:"Toán",img:"",linksArray:[]},{name:"Ngữ văn",img:"",linksArray:[]},
+	{name:"Tiếng Anh",img:"",linksArray:[]},{name:"Vật lí",img:"",linksArray:[]},
+	{name:"Hóa học",img:"",linksArray:[]},{name:"Sinh học",img:"",linksArray:[]},
+	{name:"Lịch sử",img:"",linksArray:[]},{name:"Địa lí",img:"",linksArray:[]}
+];
+let subjects_tl = JSON.parse(localStorage.getItem('subjectsTL'))||JSON.parse(JSON.stringify(subjects_bg));
+
+// modal login mặc định hiển thị
+document.getElementById('loginModal').classList.add('active');
+
+// ==== Hàm đăng nhập/đăng ký ====
+function loginUser(){
+	const u=document.getElementById('loginUser').value; 
+	const p=document.getElementById('loginPass').value;
+	const user=users.find(x=>x.username===u && x.password===p);
+	if(user){ 
+		currentUser=u; 
+		isAdmin=(user.role==='admin');
+		document.getElementById('loginModal').classList.remove('active');
+		document.getElementById('settingsBtn').style.display=isAdmin?'block':'none';
+		document.getElementById('logoutBtn').style.display='block';
+		document.getElementById('resetBtn').style.display=isAdmin?'block':'none';
+		loadSubjectsSelect(); renderUsers(); renderSubjects();
+	} else alert("Sai username hoặc password!");
+}
+
+function registerUser(){
+	const u=document.getElementById('loginUser').value; 
+	const p=document.getElementById('loginPass').value;
+	if(u && p && !users.find(x=>x.username===u)){ 
+		users.push({username:u,password:p,role:'user'}); 
+		saveData(); 
+		alert("Đăng ký thành công!"); 
+	} else alert("Username đã tồn tại hoặc thiếu!");
+}
+
+function logout(){ 
+	currentUser=null; 
+	isAdmin=false; 
+	document.getElementById('loginModal').classList.add('active'); 
+	document.getElementById('settingsBtn').style.display='none'; 
+	document.getElementById('logoutBtn').style.display='none'; 
+	document.getElementById('resetBtn').style.display='none'; 
+}
+
+// ==== Theme và preset ====
+function toggleMode(){document.body.classList.toggle('light');}
+function applyPreset(bg,text,neon1,neon2,neon3){
+	document.documentElement.style.setProperty('--bg-dark',bg);
+	document.documentElement.style.setProperty('--text-dark',text);
+	document.documentElement.style.setProperty('--neon1',neon1);
+	document.documentElement.style.setProperty('--neon2',neon2);
+	document.documentElement.style.setProperty('--neon3',neon3);
+}
+
+// ==== Tab bài giảng / tài liệu ====
+function showTab(type){
+	currentType=type;
+	document.getElementById('tab-bg').classList.toggle('active',type==='bg');
+	document.getElementById('tab-tl').classList.toggle('active',type==='tl');
+	renderSubjects();
+}
+
+// ==== Lưu dữ liệu ====
+function saveData(){
+	localStorage.setItem('subjectsBG',JSON.stringify(subjects_bg));
+	localStorage.setItem('subjectsTL',JSON.stringify(subjects_tl));
+	localStorage.setItem('users',JSON.stringify(users));
+}
+
+// ==== Render môn học + links ====
+function renderSubjects(){
+	const container=document.getElementById('container');
+	container.innerHTML='';
+	const list=currentType==='bg'?subjects_bg:subjects_tl;
+	list.forEach((sub,index)=>{
+		const card=document.createElement('div');
+		card.className='subject-card fade-in';
+		card.innerHTML=`
+			<img src="${sub.img||'https://via.placeholder.com/200x120?text='+encodeURIComponent(sub.name)}">
+			<p>${sub.linksArray.length>0?sub.name:''}</p>
+			<div class="link-input"><input type="text" placeholder="Nhập link ${currentType==='bg'?'bài giảng':'tài liệu'}..." id="input-${index}"></div>
+			<div class="link-output" id="links-${index}"></div>
+		`;
+		const inputEl=card.querySelector('input');
+		inputEl.addEventListener('keydown',function(e){
+			if(e.key==='Enter'){
+				const val=inputEl.value.trim();
+				if(val!==''){
+					sub.linksArray.push({title:sub.name,link:val,addedBy:isAdmin?'admin':'user'});
+					saveData();renderSubjects();
+				}
+			}
+		});
+		const linkOutput=card.querySelector('.link-output');
+		sub.linksArray.forEach((l,idx)=>{
+			const a=document.createElement('a');
+			a.href=l.link; a.target="_blank"; a.textContent=l.title; a.dataset.addedBy=l.addedBy;
+			if(isAdmin){
+				a.oncontextmenu=(e)=>{e.preventDefault();if(confirm("Xóa link này?")){sub.linksArray.splice(idx,1);saveData();renderSubjects();}}}
+			linkOutput.appendChild(a);
+		});
+		container.appendChild(card);
+	});
+}
+
+// ==== Search ====
+function searchLinks(){
+	const keyword=document.getElementById('searchBar').value.toLowerCase();
+	document.querySelectorAll('.link-output a').forEach(a=>{
+		a.style.display=(a.textContent.toLowerCase().includes(keyword)||a.href.toLowerCase().includes(keyword))?'inline-block':'none';
+	});
+}
+
+// ==== Quản lý select môn học + links ====
+function loadSubjectsSelect(){
+	const select=document.getElementById('subjectSelect');
+	select.innerHTML='<option value="">-- Chọn môn --</option>';
+	subjects_bg.forEach((sub,idx)=>{
+		const opt=document.createElement('option');
+		opt.value=idx; opt.textContent=sub.name; select.appendChild(opt);
+	});
+}
+
+function showSubjectLinks(){
+	const idx=document.getElementById('subjectSelect').value;
+	const container=document.getElementById('subjectLinks');
+	container.innerHTML='';
+	if(idx==='')return;
+	const sub=subjects_bg[idx];
+	const nameInput=document.createElement('input');
+	nameInput.value=sub.name;
+	nameInput.onchange=()=>{sub.name=nameInput.value; saveData(); renderSubjects(); loadSubjectsSelect();};
+	container.appendChild(nameInput);
+	const resetBtn=document.createElement('button');
+	resetBtn.textContent='Reset link môn này';
+	resetBtn.onclick=()=>{if(confirm(`Reset tất cả link môn ${sub.name}?`)){sub.linksArray=[]; saveData(); renderSubjects(); showSubjectLinks();}};
+	container.appendChild(resetBtn);
+	sub.linksArray.forEach((l,i)=>{
+		const div=document.createElement('div');
+		div.textContent=`${l.title}: ${l.link} `;
+		if(isAdmin){
+			const del=document.createElement('button');
+			del.textContent='Xóa';
+			del.onclick=()=>{sub.linksArray.splice(i,1); saveData(); renderSubjects(); showSubjectLinks();};
+			div.appendChild(del);
+		}
+		container.appendChild(div);
+	});
+}
+
+// ==== Quản lý người dùng ====
+function renderUsers(){
+	const container=document.getElementById('userList');
+	container.innerHTML='';
+	users.forEach(u=>{
+		const div=document.createElement('div');
+		div.textContent=`${u.username} (${u.role}) `;
+		if(u.username!=='admin'){
+			const delBtn=document.createElement('button'); delBtn.textContent='Xóa';
+			delBtn.onclick=()=>{if(confirm(`Xóa user ${u.username}?`)){users=users.filter(x=>x.username!==u.username);saveData();renderUsers();}};
+			const roleBtn=document.createElement('button'); roleBtn.textContent=u.role==='admin'?'Hạ quyền':'Nâng quyền';
+			roleBtn.onclick=()=>{u.role=u.role==='admin'?'user':'admin';saveData();renderUsers();};
+			div.appendChild(roleBtn); div.appendChild(delBtn);
+		}
+		container.appendChild(div);
+	});
+}
+
+// ==== Advanced search filter ====
+function advancedSearch(){
+	const keyword=document.getElementById('searchKeyword').value.toLowerCase();
+	const filter=document.getElementById('searchFilter').value;
+	document.querySelectorAll('.link-output a').forEach(a=>{
+		let show=a.textContent.toLowerCase().includes(keyword)||a.href.toLowerCase().includes(keyword);
+		if(filter==='admin') show=show && a.dataset.addedBy==='admin';
+		if(filter==='user') show=show && a.dataset.addedBy==='user';
+		a.style.display=show?'inline-block':'none';
+	});
+}
+
+// ==== Reset toàn bộ dữ liệu ====
+function resetAllData(){
+	if(confirm("Reset toàn bộ dữ liệu?")){
+		localStorage.clear();
+		subjects_bg = JSON.parse(JSON.stringify(subjects_bg));
+		subjects_tl = JSON.parse(JSON.stringify(subjects_bg));
+		users=[{username:'admin',password:'admin123',role:'admin'}];
+		currentUser=null; isAdmin=false;
+		document.getElementById('settingsBtn').style.display='none';
+		document.getElementById('logoutBtn').style.display='none';
+		document.getElementById('resetBtn').style.display='none';
+		renderSubjects();
+		document.getElementById('loginModal').classList.add('active');
+	}
+}
+
+// ==== Sự kiện nút settings ====
+document.getElementById('settingsBtn').onclick=()=>{
+	const panel=document.getElementById('settingsPanel');
+	panel.style.display=panel.style.display==='block'?'none':'block';
+};
+
+// ==== Khởi tạo ====
+showTab('bg'); loadSubjectsSelect(); renderUsers();
+</script>
+<!-- ===== Phần bình luận ===== -->
+<div class="comments-section" style="max-width:800px;margin:30px auto;">
+	<h2 style="text-align:center;">💬 Bình luận</h2>
+	<div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px;">
+		<input type="text" id="commentInput" placeholder="Nhập bình luận..." style="flex:1;padding:6px;border-radius:6px;border:1px solid #ccc;">
+		<button onclick="addComment()" style="padding:6px 12px;border:none;border-radius:6px;background:linear-gradient(90deg,#ff33dd,#00aaff,#33ff77);color:white;font-weight:bold;cursor:pointer;">Gửi</button>
+	</div>
+	<div id="commentsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
+<script>
+// Dữ liệu bình luận
+let comments = JSON.parse(localStorage.getItem('comments')) || [];
+
+// Render danh sách bình luận
+function renderComments(){
+	const container = document.getElementById('commentsList');
+	container.innerHTML = '';
+	comments.forEach((c,i)=>{
+		const div = document.createElement('div');
+		div.style.padding='8px'; 
+		div.style.borderRadius='6px';
+		div.style.background='rgba(20,20,40,0.8)';
+		div.style.color='white';
+		div.style.position='relative';
+		div.innerHTML = `<b>${c.user}:</b> ${c.text}`;
+		// Nếu admin, thêm nút xóa
+		if(isAdmin){
+			const delBtn = document.createElement('button');
+			delBtn.textContent='Xóa';
+			delBtn.style.position='absolute';
+			delBtn.style.right='8px';
+			delBtn.style.top='4px';
+			delBtn.style.padding='2px 6px';
+			delBtn.style.fontSize='12px';
+			delBtn.style.cursor='pointer';
+			delBtn.onclick = ()=>{ comments.splice(i,1); saveComments(); renderComments(); };
+			div.appendChild(delBtn);
+		}
+		container.appendChild(div);
+	});
+}
+
+// Thêm bình luận
+function addComment(){
+	const input = document.getElementById('commentInput');
+	const text = input.value.trim();
+	if(text===''){ alert('Nhập nội dung bình luận!'); return; }
+	if(!currentUser){ alert('Bạn phải đăng nhập để bình luận!'); return; }
+	comments.push({user:currentUser,text:text});
+	input.value='';
+	saveComments();
+	renderComments();
+}
+
+// Lưu bình luận
+function saveComments(){ localStorage.setItem('comments',JSON.stringify(comments)); }
+
+// Render khi load trang
+renderComments();
+</script>
+<!-- ===== Phần bình luận ===== -->
+<div class="comments-section" style="max-width:800px;margin:30px auto;">
+	<h2 style="text-align:center;">💬 Bình luận</h2>
+	<div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px;">
+		<input type="text" id="commentInput" placeholder="Nhập bình luận..." style="flex:1;padding:6px;border-radius:6px;border:1px solid #ccc;">
+		<button onclick="addComment()" style="padding:6px 12px;border:none;border-radius:6px;background:linear-gradient(90deg,#ff33dd,#00aaff,#33ff77);color:white;font-weight:bold;cursor:pointer;">Gửi</button>
+	</div>
+	<div id="commentsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+
+<script>
+// Dữ liệu bình luận
+let comments = JSON.parse(localStorage.getItem('comments')) || [];
+
+// Render danh sách bình luận
+function renderComments(){
+	const container = document.getElementById('commentsList');
+	container.innerHTML = '';
+	comments.forEach((c,i)=>{
+		const div = document.createElement('div');
+		div.style.padding='8px'; 
+		div.style.borderRadius='6px';
+		div.style.background='rgba(20,20,40,0.8)';
+		div.style.color='white';
+		div.style.position='relative';
+		div.innerHTML = `<b>${c.user}:</b> ${c.text}`;
+		// Nếu admin, thêm nút xóa
+		if(isAdmin){
+			const delBtn = document.createElement('button');
+			delBtn.textContent='Xóa';
+			delBtn.style.position='absolute';
+			delBtn.style.right='8px';
+			delBtn.style.top='4px';
+			delBtn.style.padding='2px 6px';
+			delBtn.style.fontSize='12px';
+			delBtn.style.cursor='pointer';
+			delBtn.onclick = ()=>{ comments.splice(i,1); saveComments(); renderComments(); };
+			div.appendChild(delBtn);
+		}
+		container.appendChild(div);
+	});
+}
+
+// Thêm bình luận
+function addComment(){
+	const input = document.getElementById('commentInput');
+	const text = input.value.trim();
+	if(text===''){ alert('Nhập nội dung bình luận!'); return; }
+	if(!currentUser){ alert('Bạn phải đăng nhập để bình luận!'); return; }
+	comments.push({user:currentUser,text:text});
+	input.value='';
+	saveComments();
+	renderComments();
+}
+
+// Lưu bình luận
+function saveComments(){ localStorage.setItem('comments',JSON.stringify(comments)); }
+
+// Render khi load trang
+renderComments();
+</script>
+<!-- ===== Footer ===== -->
+<footer style="text-align:center; margin-top:40px; padding:20px; border-top:2px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.7); font-size:14px;">
+	<p>© 2025 Tai lieu hoc tap . All rights reserved.</p>
+	<p>Liên hệ: <a href="mailto:support@chamchamcham.edu.vn" style="color:#00aaff;text-decoration:none;">support@chamchamcham.edu.vn</a></p>
+	<p>Học mọi lúc, mọi nơi, nâng tầm tri thức! 🌟</p>
+</footer>
+
+</body>
+</html>
